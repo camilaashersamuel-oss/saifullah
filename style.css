@@ -1,0 +1,163 @@
+/* ===== GLOBAL ===== */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #020617;
+    color: #e2e8f0; /* Tailwind slate-200 */
+    margin: 0;
+    padding: 0;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* ===== GLASS CARD ===== */
+.glass-card {
+    background: rgba(15, 23, 42, 0.6); /* semi-transparent dark */
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+    border-color: rgba(99, 102, 241, 0.3); /* Tailwind indigo-500 hover */
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #020617;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #4f46e5; /* Indigo */
+    border-radius: 10px;
+}
+
+/* ===== NAVIGATION ===== */
+.nav-active {
+    color: #6366f1; /* Indigo-500 */
+    border-bottom: 2px solid #6366f1;
+}
+
+/* ===== INPUTS ===== */
+input,
+textarea {
+    background-color: #1e293b; /* slate-950 */
+    border: 1px solid #334155; /* slate-800 */
+    border-radius: 1rem;
+    padding: 0.8rem 1rem;
+    color: #e2e8f0;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+input:focus,
+textarea:focus {
+    border-color: #6366f1; /* indigo-500 */
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* ===== BUTTONS ===== */
+button {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* ===== PKR SYMBOL ===== */
+.pkr-symbol::before {
+    content: 'Rs. ';
+    font-weight: 400;
+    font-size: 0.7em;
+    margin-right: 2px;
+}
+
+/* ===== SIDEBAR ===== */
+aside {
+    background-color: #0f172a; /* slate-900 */
+    border-right: 1px solid #334155; /* slate-800 */
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+aside:hover {
+    width: 16rem; /* expand */
+}
+
+aside nav div {
+    transition: all 0.3s ease;
+}
+
+aside nav div:hover {
+    background-color: #1e293b; /* slate-800 */
+    color: #fff;
+}
+
+/* ===== NETWORK TREE ===== */
+.network-node {
+    background-color: #0f172a;
+    border: 2px solid rgba(99, 102, 241, 0.3);
+    border-radius: 1rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #818cf8; /* Indigo-400 */
+    box-shadow: 0 4px 8px rgba(99,102,241,0.2);
+}
+
+.network-node-root {
+    background-color: #6366f1; /* Indigo-600 */
+    border: 4px solid #0f172a; /* slate-900 */
+    width: 5rem;
+    height: 5rem;
+    box-shadow: 0 10px 20px rgba(99,102,241,0.5);
+}
+
+/* ===== FOOTER ===== */
+footer {
+    background-color: #0f172a; /* slate-950 */
+    border-top: 1px solid #1e293b; /* slate-900 */
+    color: #94a3b8; /* slate-500 */
+    font-size: 0.75rem;
+}
+
+/* ===== HOVER LINKS ===== */
+a:hover {
+    color: #6366f1;
+    text-decoration: none;
+}
+
+/* ===== TRANSITIONS ===== */
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+.shadow-glow {
+    box-shadow: 0 10px 20px rgba(99,102,241,0.2);
+}
+
+/* ===== MEDIA QUERIES ===== */
+@media (max-width: 1024px) {
+    aside {
+        display: none;
+    }
+}

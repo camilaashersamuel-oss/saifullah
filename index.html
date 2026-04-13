@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestGrow Centurion | PKR Investment Node</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpg" href="https://p7.hiclipart.com/preview/337/156/873/blockchain-ethereum-cryptocurrency-cryptography-business-virtual-private-server.jpg">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        [x-cloak] { display: none !important; }
+        .glass-card { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        .pkr-symbol::before { content: 'Rs. '; font-weight: 400; font-size: 0.7em; margin-right: 2px; }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 10px; }
+        
+        .nav-active { color: #6366f1; border-bottom: 2px solid #6366f1; }
+    </style>
+</head>
+<body class="bg-[#020617] text-slate-200 font-sans selection:bg-indigo-500 selection:text-white" x-data="pkrSystem()">
+
+    <!-- HEADER -->
+    <header class="fixed top-0 w-full z-[60] glass-card border-b border-slate-800">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" @click="activeTab = 'dashboard'">
+                <img src="https://p7.hiclipart.com/preview/337/156/873/blockchain-ethereum-cryptocurrency-cryptography-business-virtual-private-server.jpg" 
+                     alt="Logo" class="h-10 w-10 rounded-lg shadow-lg shadow-indigo-500/20">
+                <span class="text-xl font-black tracking-tighter text-white">CENTURION<span class="text-indigo-500">.</span></span>
+            </div>
+            
+            <nav class="hidden md:flex space-x-8 font-bold text-sm uppercase tracking-widest">
+                <button @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'nav-active' : ''" class="hover:text-indigo-400 transition">Dashboard</button>
+                <button @click="activeTab = 'join'" :class="activeTab === 'join' ? 'nav-active' : ''" class="hover:text-indigo-400 transition">Investment</button>
+               <button @click="activeTab = 'tree'" :class="activeTab === 'tree' ? 'nav-active' : ''" class="hover:text-indigo-400 transition">Network</button>
+                <button @click="activeTab = 'contact'" :class="activeTab === 'contact' ? 'nav-active' : ''" class="hover:text-indigo-400 transition">Contact</button>
+            </nav>
+
+            <div class="flex items-center gap-4">
+                <span class="hidden sm:block text-[10px] font-mono text-slate-500">ID: <span class="text-indigo-400" x-text="user.id"></span></span>
+                <button class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2 rounded-full text-xs font-black transition-all transform hover:scale-105">LOGOUT</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- SIDEBAR (Desktop Only) -->
+    <aside class="fixed left-0 top-0 h-full w-20 hover:w-64 bg-slate-900 border-r border-slate-800 transition-all duration-300 z-50 overflow-hidden hidden lg:flex flex-col group backdrop-blur-xl pt-24">
+        <nav class="flex-1 space-y-2 px-4">
+            <template x-for="item in menu">
+                <div @click="activeTab = item.id" 
+                     :class="activeTab === item.id ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:bg-slate-800'" 
+                     class="flex items-center gap-4 p-4 rounded-2xl cursor-pointer transition-all">
+                    <i :class="item.icon" class="text-xl w-6"></i>
+                    <span class="opacity-0 group-hover:opacity-100 font-bold text-sm whitespace-nowrap" x-text="item.name"></span>
+                </div>
+            </template>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="lg:ml-20 pt-28 p-4 md:p-8 space-y-8 min-h-screen">
+        
+        <!-- Dashboard Section -->
+        <div x-show="activeTab === 'dashboard'" x-cloak class="space-y-8 animate__animated animate__fadeIn">
+            <header class="flex justify-between items-end">
+                <div>
+                    <h2 class="text-4xl font-black">Financial <span class="text-indigo-500">Summary</span></h2>
+                    <p class="text-slate-500 mt-2">Welcome back, <span x-text="user.name" class="text-white"></span></p>
+                </div>
+                <div class="bg-slate-900 px-6 py-3 rounded-2xl border border-slate-800 hidden sm:block">
+                    <p class="text-[9px] text-slate-500 font-bold uppercase">System Admin Pool</p>
+                    <p class="text-lg font-mono text-emerald-400 font-bold pkr-symbol" x-text="formatCurrency(adminWallet)"></p>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                <template x-for="(val, key) in wallet">
+                    <div class="glass-card p-6 rounded-[2rem] border border-slate-800 relative group overflow-hidden hover:border-indigo-500/30 transition-all cursor-pointer">
+                        <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2" x-text="formatKey(key)"></p>
+                        <h3 class="text-xl font-mono font-bold pkr-symbol" :class="key === 'totalBalance' ? 'text-white' : 'text-indigo-400'" x-text="formatCurrency(val)"></h3>
+                        <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                            <i class="fas fa-wallet text-6xl"></i>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 glass-card p-8 rounded-[3rem]">
+                    <h3 class="text-xl font-bold mb-8">Earning Multipliers</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <template x-for="reward in rewardRules">
+                            <div class="p-5 bg-slate-950/50 rounded-2xl border border-slate-800 text-center hover:bg-indigo-600/5 transition">
+                                <p class="text-[9px] text-indigo-500 font-black uppercase" x-text="reward.range"></p>
+                                <p class="text-xs font-bold mt-2" x-text="reward.bonus"></p>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="mt-8 w-full bg-indigo-600 hover:bg-indigo-500 py-4 rounded-2xl font-black shadow-lg shadow-indigo-600/20 transition-all">INITIATE WITHDRAWAL</button>
+                </div>
+
+                <div class="glass-card p-8 rounded-[3rem] flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold mb-6">Network Node</h3>
+                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex justify-between items-center mb-6">
+                            <span class="font-mono text-indigo-400 text-sm">ID: <span x-text="user.id"></span></span>
+                            <button @click="copyLink()" class="text-[10px] font-black bg-indigo-600/20 text-indigo-400 px-4 py-2 rounded-lg hover:bg-indigo-600 hover:text-white transition">COPY LINK</button>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between text-xs font-bold"><span class="text-slate-500 uppercase">L1 Direct</span><span class="text-indigo-400" x-text="network.l1.length"></span></div>
+                        <div class="flex justify-between text-xs font-bold"><span class="text-slate-500 uppercase">L2 Indirect</span><span class="text-indigo-400" x-text="network.l2.length"></span></div>
+                        <div class="flex justify-between text-xs font-bold"><span class="text-slate-500 uppercase">L3 Global</span><span class="text-indigo-400" x-text="network.l3.length"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Join / Deposit Section -->
+        <div x-show="activeTab === 'join'" class="max-w-2xl mx-auto py-10" x-cloak>
+            <div class="glass-card p-10 rounded-[3rem] border-indigo-500/20">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-black">Activate <span class="text-indigo-500">New Node</span></h2>
+                    <p class="text-slate-500 text-sm mt-2">Enter member details to expand your network</p>
+                </div>
+                <form @submit.prevent="processJoin()" class="space-y-6">
+                    <div class="space-y-4">
+                        <input type="text" x-model="formData.name" placeholder="Full Name" required class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-4 focus:border-indigo-500 outline-none transition">
+                        <input type="email" x-model="formData.email" placeholder="Email Address" required class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-4 focus:border-indigo-500 outline-none transition">
+                        <input type="text" x-model="formData.refId" placeholder="Referrer ID (Optional)" class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-4 focus:border-indigo-500 outline-none transition">
+                    </div>
+                    <div class="p-8 bg-indigo-600/5 border border-indigo-500/20 rounded-[2rem] text-center">
+                        <label class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Investment Amount (PKR)</label>
+                        <input type="number" min="500" x-model.number="formData.amount" required class="w-full bg-transparent text-5xl font-black text-white outline-none mt-2 text-center">
+                        <div class="flex justify-center gap-4 mt-4">
+                            <span class="text-[10px] bg-slate-800 px-3 py-1 rounded-full">Min: 500</span>
+                            <span class="text-[10px] bg-slate-800 px-3 py-1 rounded-full">Max: 1M</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 py-5 rounded-2xl font-black text-lg shadow-xl shadow-indigo-600/20 transition-all transform hover:-translate-y-1">CONFIRM DEPOSIT</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div x-show="activeTab === 'contact'" class="max-w-4xl mx-auto py-10" x-cloak>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="glass-card p-10 rounded-[3rem]">
+                    <h2 class="text-2xl font-black mb-6">Contact <span class="text-indigo-500">Support</span></h2>
+                    <form class="space-y-4">
+                        <input type="text" placeholder="Subject" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 outline-none focus:border-indigo-500">
+                        <textarea placeholder="Your Message" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 outline-none focus:border-indigo-500"></textarea>
+                        <button class="w-full bg-indigo-600 py-4 rounded-xl font-bold">Submit Ticket</button>
+                    </form>
+                </div>
+                <div class="space-y-4">
+                    <div class="glass-card p-6 rounded-3xl">
+                        <i class="fas fa-envelope text-indigo-500 mb-2"></i>
+                        <p class="text-xs text-slate-500 uppercase font-black">Email Address</p>
+                        <p class="font-bold">ranasaifullah444@gmail.com</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-3xl">
+                        <i class="fas fa-headset text-indigo-500 mb-2"></i>
+                        <p class="text-xs text-slate-500 uppercase font-black">Support Hours</p>
+                        <p class="font-bold">24/7 Digital Assistant</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Network Tree Section -->
+        <!-- NETWORK TREE SECTION -->
+<div x-show="activeTab === 'tree'" class="glass-card p-10 rounded-[3rem]" x-cloak>
+    <div class="text-center mb-10">
+        <h2 class="text-3xl font-black">Binary <span class="text-indigo-500">Node Tree</span></h2>
+        <p class="text-slate-500 mt-2 text-sm">Visual representation of your network structure</p>
+    </div>
+
+    <div class="flex flex-col items-center">
+
+        <!-- ROOT NODE -->
+        <div class="w-20 h-20 bg-indigo-600 rounded-3xl flex items-center justify-center text-3xl shadow-2xl shadow-indigo-500/50 border-4 border-slate-900 mb-4">
+            <i class="fas fa-user-shield text-white"></i>
+        </div>
+
+        <!-- ROOT TO L1 LINE -->
+        <div class="w-px h-12 bg-indigo-500/30 mb-6"></div>
+
+        <!-- LEVEL 1 -->
+        <div class="flex gap-12 mb-6">
+            <template x-for="node1 in network.l1">
+                <div class="flex flex-col items-center">
+
+                    <!-- L1 NODE -->
+                    <div class="w-14 h-14 bg-slate-800 rounded-2xl border-2 border-indigo-500/50 flex items-center justify-center text-indigo-400 shadow-xl">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="mt-2 text-[10px] font-black text-slate-400 uppercase tracking-tighter" x-text="node1.name"></span>
+
+                    <!-- L1 TO L2 LINE -->
+                    <div class="w-px h-8 bg-indigo-500/30 mt-2"></div>
+
+                    <!-- LEVEL 2 -->
+                    <div class="flex gap-8 mt-2">
+                        <template x-for="node2 in node1.children">
+                            <div class="flex flex-col items-center">
+                                <div class="w-12 h-12 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-center text-indigo-400 shadow-md">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <span class="mt-1 text-[9px] font-black text-slate-400 uppercase tracking-tighter" x-text="node2.name"></span>
+
+                                <!-- L2 TO L3 LINE -->
+                                <div class="w-px h-6 bg-indigo-500/20 mt-1"></div>
+
+                                <!-- LEVEL 3 -->
+                                <div class="flex gap-6 mt-1">
+                                    <template x-for="node3 in node2.children">
+                                        <div class="flex flex-col items-center">
+                                            <div class="w-10 h-10 bg-slate-900 rounded-lg border border-slate-800 flex items-center justify-center text-indigo-400 shadow-sm">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <span class="mt-1 text-[8px] font-black text-slate-400 uppercase tracking-tighter" x-text="node3.name"></span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+</div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 border-t border-slate-900 pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-3 mb-6">
+                        <img src="https://p7.hiclipart.com/preview/337/156/873/blockchain-ethereum-cryptocurrency-cryptography-business-virtual-private-server.jpg" class="h-8 w-8 rounded">
+                        <span class="text-xl font-black text-white uppercase tracking-tighter">CENTURION</span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed">Pakistan's leading decentralized investment node system. Secure, Transparent, and Profitable.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6 uppercase text-xs tracking-widest">Platform</h4>
+                    <ul class="text-slate-500 text-sm space-y-3">
+                        <li><a href="#" class="hover:text-indigo-400">Trading Nodes</a></li>
+                        <li><a href="#" class="hover:text-indigo-400">Risk Management</a></li>
+                        <li><a href="#" class="hover:text-indigo-400">Rewards System</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6 uppercase text-xs tracking-widest">Support</h4>
+                    <ul class="text-slate-500 text-sm space-y-3">
+                        <li><a href="#" class="hover:text-indigo-400">Help Center</a></li>
+                        <li><a href="#" class="hover:text-indigo-400">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-indigo-400">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6 uppercase text-xs tracking-widest">Security</h4>
+                    <div class="flex gap-4">
+                        <i class="fab fa-cc-visa text-2xl opacity-20"></i>
+                        <i class="fab fa-cc-mastercard text-2xl opacity-20"></i>
+                        <i class="fab fa-bitcoin text-2xl opacity-20"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-slate-600 text-xs font-mono">&copy; 2025 INVESTGROW CENTURION. SECURED BY BLOCKCHAIN TECHNOLOGY.</p>
+                <div class="flex gap-6 text-slate-500">
+                    <a href="#"><i class="fab fa-facebook hover:text-indigo-500"></i></a>
+                    <a href="#"><i class="fab fa-twitter hover:text-indigo-500"></i></a>
+                    <a href="#"><i class="fab fa-telegram hover:text-indigo-500"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function pkrSystem() {
+            return {
+                activeTab: 'dashboard',
+                adminWallet: 12500,
+                user: { id: 'PKR_7782', name: 'Rana Saifullah' },
+                wallet: {
+                    totalBalance: 75200,
+                    directReferralIncome: 12400,
+                    passiveIncome: 5600,
+                    highInvestmentReward: 3000,
+                    levelCompletionReward: 1000
+                },
+                formData: { name: '', email: '', country: 'Pakistan', amount: 500, refId: '' },
+                network: {
+                    l1: [{name: 'Usman R.'}, {name: 'Fatima A.'}, {name: 'Zain B.'}],
+                    l2: [{name: 'Kashif M.'}],
+                    l3: []
+                },
+                rewardRules: [
+                    { range: '500 – 999', bonus: '2% Yield' },
+                    { range: '1k – 1.9k', bonus: '5% Yield' },
+                    { range: '2k – 4.9k', bonus: '8% Yield' },
+                    { range: '5k+', bonus: '12% Yield' }
+                ],
+                menu: [
+                    { id: 'dashboard', name: 'Dashboard', icon: 'fas fa-chart-pie' },
+                    { id: 'join', name: 'Investment', icon: 'fas fa-shield-heart' },
+                    { id: 'tree', name: 'Network', icon: 'fas fa-project-diagram' },
+                    { id: 'contact', name: 'Support', icon: 'fas fa-headset' }
+                ],
+                formatCurrency(num) {
+                    return num.toLocaleString('en-IN');
+                },
+                formatKey(str) {
+                    return str.replace(/([A-Z])/g, ' $1').trim();
+                },
+                processJoin() {
+                    const amt = this.formData.amount;
+                    const commission = amt * 0.10;
+                    this.adminWallet += commission;
+                    alert(`✅ NODE ACTIVATED!\nSystem Commission of Rs. ${commission} processed.\nWelcome to Centurion Network!`);
+                    this.activeTab = 'dashboard';
+                },
+                copyLink() {
+                    navigator.clipboard.writeText('centurion-node.pk/ref/' + this.user.id);
+                    alert("📋 Referral link copied to clipboard!");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
